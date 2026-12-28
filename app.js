@@ -747,9 +747,10 @@ save();
 render();
 if (cloudBeta) {
   document.querySelector('.cloud-bar').hidden = false;
-  import('./account.js?v=19').then(({setupAccount}) => {
+  import('./account.js?v=20').then(({setupAccount}) => {
   account = setupAccount({
     getGuest: () => restoreProfile(readStorage(key), readStorage('po-swojej-stronie-v1')),
+    teamName: id => teams.get(id)?.name ?? id,
     onProfile: value => { state = restoreProfile(value, null); render(); void refreshWeather(); void refreshSports(); },
     onLoading: value => { main.inert = value; main.setAttribute('aria-busy',String(value)); },
     onStatus: text => { $('cloud-sync').textContent = text; }

@@ -1,6 +1,7 @@
 import { createClient } from './vendor/supabase.js';
 import { newProfile, restoreProfile } from './core.js';
-import { url, publishableKey, googleClientId } from './account-config.js?v=19';
+import { url, publishableKey, googleClientId } from './account-config.js?v=20';
+import { formatProfileText } from './profile-export.js';
 
 const clone = value => JSON.parse(JSON.stringify(value));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -51,7 +52,7 @@ const safe = data => {
   if (!validProfile(data)) throw Error('Nieprawidłowy format danych.');
   return restoreProfile(clone(data), null);
 };
-export function setupAccount({ getGuest, onProfile, onLoading, onStatus }) {
+export function setupAccount({ getGuest, onProfile, onLoading, onStatus, teamName = id => id }) {
   const button = document.querySelector('#cloud-account');
   const dialog = document.querySelector('#account-dialog');
   const content = dialog.querySelector('#account-content');
@@ -234,10 +235,11 @@ export function setupAccount({ getGuest, onProfile, onLoading, onStatus }) {
       content.textContent = 'Sprawdzam zapisane logowanie…';
     } else if (user) {
       content.innerHTML='<p id="account-email" class="muted"></p><p>Twój profil, notatki, listy i ustawienia synchronizują się z chmurą. Na tym urządzeniu profil gościa pozostaje osobno.</p>'+
-        (conflict ? '<div class="panel"><h3>Dwie różne wersje profilu</h3><p>Inne urządzenie zapisało zmiany. Pobierz kopię tej wersji, zanim wybierzesz jedną z nich.</p><div class="row"><button type="button" class="button subtle" data-action="export">Pobierz kopię moich danych</button><button type="button" class="button subtle" data-action="remote">Wczytaj chmurę</button><button type="button" class="button" data-action="local">Zachowaj tę wersję</button></div></div>' :
+        (conflict ? '<div class="panel"><h3>Dwie różne wersje profilu</h3><p>Inne urządzenie zapisało zmiany. Pobierz kopię tej wersji, zanim wybierzesz jedną z nich.</p><div class="row"><button type="button" class="button subtle" data-action="export">Pobierz tę wersję (.txt)</button><button type="button" class="button subtle" data-action="remote">Wczytaj chmurę</button><button type="button" class="button" data-action="local">Zachowaj tę wersję</button></div></div>' :
           '<div class="row"><button class="button subtle" type="button" data-action="sync">'+(ready?'Synchronizuj teraz':'Ponów')+'</button>'+
           (ready && canImport ? '<button class="button subtle" type="button" data-action="import">Przenieś dane z tego urządzenia</button>' : '')+'</div>')+
-        '<div class="row">'+(ready?'<button class="button subtle" type="button" data-action="export">Pobierz kopię danych</button>':'')+'<button class="button subtle" type="button" data-action="logout">Wyloguj</button></div>';
+        '<div class="row"><button class="button subtle" type="button" data-action="logout">Wyloguj</button></div>'+
+        (ready&&!conflict?'<details class="account-data"><summary>Dane i prywatność</summary><p>Twoje dane zapisują się automatycznie. Jeśli chcesz mieć własną kopię notatek, list i ustawień, możesz pobrać czytelny dokument tekstowy na urządzenie. Nie jest to potrzebne do synchronizacji.</p><button class="button subtle" type="button" data-action="export">Pobierz moje dane (.txt)</button><p class="muted">Pytania dotyczące danych: <a href="mailto:opinia@kaminskipawel.pl">opinia@kaminskipawel.pl</a></p></details>':'');
       content.querySelector('#account-email').textContent=user.email??'';
     } else {
       content.innerHTML='<p>Zaloguj się swoim kontem Google, aby synchronizować notatki, zadania i ustawienia na różnych urządzeniach. Możesz również dalej korzystać z Mojego pomocnika bez konta.</p><div class="row" id="google-signin" aria-live="polite"></div><p class="muted">Na tym urządzeniu pozostaniesz zalogowany, dopóki się nie wylogujesz lub przeglądarka nie usunie danych witryny. Na współdzielonym urządzeniu wyloguj się po zakończeniu pracy. Jeśli okno Google się nie otwiera, użyj zwykłej karty Safari lub Chrome.</p><small>Wersja testowa: używaj przykładowych danych. Logowanie nie daje dostępu do Twojej poczty ani innych plików Google. Adres e-mail i dane profilu zapisują się w Supabase. Kontakt w sprawie danych: opinia@kaminskipawel.pl.</small>';
@@ -247,8 +249,8 @@ export function setupAccount({ getGuest, onProfile, onLoading, onStatus }) {
   }
   function exportDraft() {
     if (!current) return;
-    const objectURL=URL.createObjectURL(new Blob([JSON.stringify(current,null,2)],{type:'application/json'}));
-    const a=document.createElement('a'); a.href=objectURL; a.download='moj-pomocnik-kopia.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(objectURL),1000);
+    const objectURL=URL.createObjectURL(new Blob(['\uFEFF', formatProfileText(current, teamName)],{type:'text/plain;charset=utf-8'}));
+    const a=document.createElement('a'); a.href=objectURL; a.download='Moj-pomocnik-dane.txt'; a.click(); setTimeout(()=>URL.revokeObjectURL(objectURL),1000);
   }
   dialog.addEventListener('click',async e=>{
     const action=e.target.closest('button')?.dataset.action;

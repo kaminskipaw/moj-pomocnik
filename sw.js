@@ -1,5 +1,5 @@
-const version = 'moj-pomocnik-v19';
-const shell = ['./', './index.html', './style.css?v=19', './app.js?v=19', './core.js', './account.js?v=19', './account-config.js?v=19', './vendor/supabase.js', './steps.js', './weather.js', './sportscore.js', './nba-map.js', './data/nba-map.json', './icons/nba-map.svg',
+const version = 'moj-pomocnik-v20';
+const shell = ['./', './index.html', './style.css?v=20', './app.js?v=20', './core.js', './account.js?v=20', './account-config.js?v=20', './profile-export.js', './vendor/supabase.js', './steps.js', './weather.js', './sportscore.js', './nba-map.js', './data/nba-map.json', './icons/nba-map.svg',
   './data/hasla-start.json', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/court.webp', './podglady/pilka-180.png'];
 const json = ['./data/teams.json', './data/nba.json', './data/plk.json'];
 const assets = new Set(shell.map(path => new URL(path, self.location).pathname));

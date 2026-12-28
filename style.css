@@ -163,3 +163,7 @@
 @media(max-width:680px){.cloud-bar{justify-content:flex-start}.cloud-bar #cloud-sync{max-width:100%}}
 
 .cloud-bar[hidden]{display:none!important}
+
+#account-dialog .account-data { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 8px; }
+#account-dialog .account-data summary { color: var(--muted); font-size: .9rem; font-weight: 650; cursor: pointer; min-height: 36px; }
+#account-dialog .account-data p { font-size: .87rem; margin: 8px 0; overflow-wrap: anywhere; }

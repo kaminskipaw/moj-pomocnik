@@ -52,3 +52,8 @@ assert.equal(button.disabled,false);
 assert.equal(renderCount,beforeRender);
 assert.ok(restored);
 console.log('PASS: dedicated origin enables persistent SDK sessions; initial saved session restores without Google dialog');
+
+assert.match(content.html, /<details class="account-data"><summary>Dane i prywatność<\/summary>/);
+assert.match(content.html, /Pobierz moje dane \(\.txt\)/);
+assert.doesNotMatch(content.html, /Pobierz kopię danych \(JSON\)/);
+console.log('PASS: user export is inside a closed data/privacy section');
